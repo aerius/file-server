@@ -13,12 +13,7 @@ RUN mv -v file-server/target/aerius-file-server-*.jar app.jar \
     && mvn clean
 
 #actual image
-FROM debian:bullseye
-
-# Get java from eclipse-temurin image (could perhaps do something with jlink later on)
-ENV JAVA_HOME=/opt/java/openjdk
-COPY --from=eclipse-temurin:21 $JAVA_HOME $JAVA_HOME
-ENV PATH "${JAVA_HOME}/bin:${PATH}"
+FROM eclipse-temurin:21
 
 # Set defaults
 ENV JAVA_OPTIONS="-XX:MaxRAMPercentage=75"
@@ -26,7 +21,7 @@ ENV JAVA_OPTIONS="-XX:MaxRAMPercentage=75"
 # Copy the actual application
 COPY --from=builder /app/app.jar /
 
-# Set up a non root account called aerius (debian based)
+# Set up a non root account called aerius
 RUN groupadd -r aerius && useradd -r -g aerius aerius
 
 USER aerius
